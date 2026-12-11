@@ -29,8 +29,19 @@ if (VITE_POSTHOG_KEY) {
     },
     enable_recording_console_log: false,
     capture_exceptions: true,
+    // Only posthog.logger calls are exported; console output is not captured.
+    logs: {
+      serviceName: 'todo-list-uvm-web',
+      environment: import.meta.env.MODE,
+      serviceVersion: import.meta.env.VITE_APP_VERSION,
+    },
   });
   posthog.register({ app_version: import.meta.env.VITE_APP_VERSION });
+  posthog.logger.info('app_started', { mode: import.meta.env.MODE });
+} else if (import.meta.env.DEV) {
+  console.error(
+    'VITE_POSTHOG_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_POSTHOG_KEY is configured',
+  );
 }
 
 createRoot(document.getElementById('root')).render(
